@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071124" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DK AI" />
+  <meta name="description" content="DK AI — JARVIS-inspired bilingual Hindi and English personal assistant with voice, memory vault, internet search, and safe Android phone actions." />
+  <link rel="manifest" href="/DK-AI/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/DK-AI/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/DK-AI/icons/icon-192.png" />
+  <link rel="stylesheet" href="/DK-AI/styles.css" />
+  <title>DK AI — JARVIS Personal Assistant</title>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="hud-header">
+      <div class="brand-group">
+        <img src="/DK-AI/icons/icon-192.png" alt="DK AI emblem" class="brand-icon" />
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <h1 class="brand-title">DK AI</h1>
+            <span id="liveStatusBadge" class="status-badge status-online" role="status" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="liveStatusText">ONLINE</span>
+            </span>
+          </div>
+          <p id="subtitleText" class="brand-subtitle">CORE ONLINE • EN / HI READY</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installPwaBtn" type="button" class="btn-outline hidden" aria-label="Install DK AI App">
+          Install App
+        </button>
+        <button id="newChatBtn" type="button" class="btn-icon" aria-label="New Chat or Dashboard" title="Dashboard / New Chat">
+          +
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Strip -->
+    <nav class="chip-strip" aria-label="Assistant Quick Controls">
+      <button id="langCycleBtn" type="button" class="chip">Lang: Auto (HI/EN)</button>
+      <button id="micMuteBtn" type="button" class="chip">Mic Live</button>
+      <button id="voiceMuteBtn" type="button" class="chip">Voice On</button>
+      <button id="speedBtn" type="button" class="chip">Speed 1.0x</button>
+      <button id="alwaysHindiBtn" type="button" class="chip active">Hindi Voice</button>
+      <button id="webSearchBtn" type="button" class="chip active">Web Search</button>
+    </nav>
+
+    <!-- Notices -->
+    <section class="banner-stack" aria-live="polite">
+      <div id="firebaseNotice" class="banner banner-info">
+        <span id="firebaseNoticeText">
+          Local Storage Mode (Firebase Not Configured) — Firebase Auth &amp; Security Rules are inactive; chats and memories are stored locally in this browser.
+        </span>
+      </div>
+      <div id="offlineBanner" class="banner banner-warn hidden">
+        <span id="offlineBannerText">Offline — Local memory &amp; controls work; reconnect for live web search.</span>
+        <button id="reconnectBtn" type="button" class="btn-small">Reconnect</button>
+      </div>
+      <div id="feedbackBanner" class="banner banner-mint hidden">
+        <span id="feedbackBannerText"></span>
+        <button id="dismissFeedbackBtn" type="button" class="btn-small">Dismiss</button>
+      </div>
+    </section>
+
+    <!-- Main Views -->
+    <main class="workspace">
+      <!-- Assistant Tab -->
+      <section id="viewAssistant" class="tab-panel active" aria-label="Assistant Dashboard">
+        <div class="dashboard-grid">
+          <!-- Left / Top HUD Column -->
+          <div class="hud-column">
+            <div class="orb-card">
+              <button id="voiceOrbBtn" type="button" class="orb-wrapper orb-idle" aria-label="Tap to speak with DK AI">
+                <span class="orb-ring ring-outer"></span>
+                <span class="orb-ring ring-mid"></span>
+                <span class="orb-core">
+                  <img src="/DK-AI/icons/icon-192.png" alt="" class="orb-emblem" />
+                </span>
+              </button>
+              <p id="orbPromptHint" class="orb-hint">Tap orb to speak in Hindi or English</p>
+              <div class="orb-mini-actions">
+                <button id="stopVoiceBtn" type="button" class="btn-outline hidden">Stop Speaking</button>
+                <button id="webSearchShortcutBtn" type="button" class="btn-outline">Search Web</button>
+              </div>
+            </div>
+
+            <!-- Phone Quick Actions -->
+            <div class="hud-card">
+              <div class="card-header">
+                <h2>Phone Actions</h2>
+                <span id="bridgeBadge" class="tag-pill">Browser Mode</span>
+              </div>
+              <div class="quick-grid">
+                <button type="button" class="action-tile" data-phone-action="OPEN_CAMERA">Camera</button>
+                <button type="button" class="action-tile" data-phone-action="OPEN_SETTINGS">Settings</button>
+                <button type="button" class="action-tile" data-phone-action="OPEN_CALCULATOR">Calculator</button>
+                <button type="button" class="action-tile" data-phone-action="OPEN_DIALER">Dialer</button>
+                <button type="button" class="action-tile action-tile-wide" data-phone-action="OPEN_SELECTED_APP">
+                  Open Selected App
+                </button>
+              </div>
+            </div>
+
+            <!-- Suggested Prompts -->
+            <div class="hud-card">
+              <div class="card-header">
+                <h2>Quick Commands</h2>
+              </div>
+              <div class="prompt-pills">
+                <button type="button" class="prompt-pill" data-prompt="कैमरा खोलो">कैमरा खोलो</button>
+                <button type="button" class="prompt-pill" data-prompt="Hello DK AI">Hello DK AI</button>
+                <button type="button" class="prompt-pill" data-prompt="Open Settings and search Artificial Intelligence">Multi-Step Demo</button>
+                <button type="button" class="prompt-pill" data-prompt="Search Latest space exploration news">Search Space News</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right / Chat & Trackers Column -->
+          <div class="chat-column">
+            <div id="multiStepCard" class="prompt-card hidden" role="region" aria-label="Multi-step progress">
+              <div class="card-header">
+                <h3>Multi-Step Task Progress</h3>
+                <button id="dismissMultiStepBtn" type="button" class="btn-small">Close</button>
+              </div>
+              <ul id="multiStepList" class="step-list"></ul>
+            </div>
+
+            <div id="confirmCard" class="prompt-card hidden" role="dialog" aria-modal="false">
+              <h3 id="confirmTitle">Confirmation Required</h3>
+              <p id="confirmBody" class="card-desc"></p>
+              <div id="confirmCandidates" class="candidate-list"></div>
+              <div id="confirmButtons" class="card-actions">
+                <button id="confirmApproveBtn" type="button" class="btn-primary">Confirm</button>
+                <button id="confirmCancelBtn" type="button" class="btn-outline">Cancel</button>
+              </div>
+            </div>
+
+            <div id="chatMessages" class="chat-feed" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <form id="chatForm" class="composer" autocomplete="off">
+          <button id="micButton" type="button" class="composer-mic" aria-label="Voice Input">
+            Mic
+          </button>
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Ask DK AI in Hindi/English or search the web..."
+            aria-label="Message DK AI"
+          />
+          <button id="sendButton" type="submit" class="composer-send" aria-label="Send Message">
+            Send
+          </button>
+        </form>
+      </section>
+
+      <!-- History Tab -->
+      <section id="viewHistory" class="tab-panel" aria-label="Conversation History">
+        <div class="hud-card">
+          <div class="card-header">
+            <h2>Recent Conversations</h2>
+            <button id="clearHistoryBtn" type="button" class="btn-danger-outline">Clear History</button>
+          </div>
+          <input id="historyFilterInput" type="search" class="text-input" placeholder="Search chat history..." aria-label="Search chat history" />
+          <div id="historyList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- Memory & Privacy Tab -->
+      <section id="viewMemory" class="tab-panel" aria-label="Memory Vault and Privacy">
+        <div class="hud-card">
+          <div class="card-header">
+            <h2>Memory Vault</h2>
+            <button id="toggleMemoryPromptBtn" type="button" class="chip active">Ask Before Saving: ON</button>
+          </div>
+          <p class="card-desc">
+            Passwords, OTPs, PINs, API keys, and Aadhaar/card numbers are automatically blocked from Memory.
+          </p>
+          <form id="addMemoryForm" class="inline-form">
+            <input id="memoryKeyInput" type="text" class="text-input" placeholder="Label (e.g., Name, City)" required />
+            <input id="memoryValInput" type="text" class="text-input" placeholder="Value to remember" required />
+            <button type="submit" class="btn-primary">Save</button>
+          </form>
+          <div id="memoryList" class="stack-list"></div>
+        </div>
+
+        <div class="hud-card">
+          <div class="card-header">
+            <h2>Privacy, Security &amp; Data Controls</h2>
+          </div>
+          <ul class="audit-list">
+            <li>Zero API keys or secrets are stored in Web or Android frontend code.</li>
+            <li>Sensitive data filter blocks OTPs, passwords, keys, and banking numbers.</li>
+            <li>Microphone and phone actions always require explicit user permission.</li>
+          </ul>
+          <div class="card-actions wrap">
+            <button id="exportDataBtn" type="button" class="btn-primary">Export Backup (.json)</button>
+            <button id="deleteAllBtn" type="button" class="btn-danger">Delete All Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-tab="assistant">Assistant</button>
+      <button type="button" class="nav-btn" data-tab="history">History</button>
+      <button type="button" class="nav-btn" data-tab="memory">Memory &amp; Safety</button>
+    </nav>
+  </div>
+
+  <!-- Confirmation Modal for Delete All Data -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+      <h2 id="deleteModalTitle">Delete All Local Data?</h2>
+      <p class="card-desc">
+        This permanently erases all saved conversations, Memory Vault entries, and assistant preferences in this browser.
+      </p>
+      <div class="card-actions">
+        <button id="confirmDeleteAllBtn" type="button" class="btn-danger">Yes, Delete All</button>
+        <button id="cancelDeleteAllBtn" type="button" class="btn-outline">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/DK-AI/app.js" defer></script>
+  <script>
+    if (
+      "serviceWorker" in navigator &&
+      window.location.hostname !== "appassets.androidplatform.net" &&
+      (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker
+          .register("/DK-AI/sw.js", { scope: "/DK-AI/", updateViaCache: "none" })
+          .catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
