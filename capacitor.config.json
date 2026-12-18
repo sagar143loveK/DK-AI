@@ -1,0 +1,13 @@
+{
+  "appId": "com.aistudio.dkai.vkrtxm",
+  "appName": "DK AI",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#050B18"
+  }
+}

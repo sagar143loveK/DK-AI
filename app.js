@@ -1161,13 +1161,12 @@
       window.location.hostname !== "appassets.androidplatform.net" &&
       (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
     ) {
-      navigator.serviceWorker
-        .getRegistration("/DK-AI/")
-        .then((existing) => {
-          if (existing) return existing.update().catch(() => {});
-          return navigator.serviceWorker.register("/DK-AI/sw.js", { scope: "/DK-AI/", updateViaCache: "none" });
-        })
-        .catch(() => {});
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .getRegistration("/DK-AI/")
+          .then((existing) => existing && existing.update().catch(() => {}))
+          .catch(() => {});
+      });
     }
   }
 

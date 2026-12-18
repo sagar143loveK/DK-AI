@@ -1,4 +1,4 @@
-const CACHE_NAME = "dk-ai-pwa-v4";
+const CACHE_NAME = "dk-ai-pwa-v5";
 const BASE_PATH = "/DK-AI/";
 const OFFLINE_URL = "/DK-AI/offline.html";
 const INDEX_URL = "/DK-AI/index.html";
@@ -17,12 +17,15 @@ const APP_SHELL = [
 
 function cleanResponseIfRedirected(res) {
   if (!res || !res.redirected) return Promise.resolve(res);
+  const headers = new Headers(res.headers);
+  headers.delete("content-encoding");
+  headers.delete("content-length");
   return res.clone().arrayBuffer().then(
     (buf) =>
       new Response(buf, {
         status: res.status,
         statusText: res.statusText,
-        headers: new Headers(res.headers)
+        headers
       })
   );
 }
